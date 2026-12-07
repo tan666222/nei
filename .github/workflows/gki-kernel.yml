@@ -517,8 +517,10 @@ jobs:
            
                     cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/overwrite_hook_mode.patch ./
                     patch -p1 --forward < overwrite_hook_mode.patch || true
-                    cp ../../kernel_patches/next/susfs_fix_patches/v2.3.0/preinit_close_fd.patch ./
+                    cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/preinit_close_fd.patch ./
                     patch -p1 --forward < preinit_close_fd.patch || true
+                    cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/fastbootd_input_hook.patch ./
+                    patch -p1 --forward < fastbootd_input_hook.patch || true
 
 
                     # 2) 拷 fix 补丁，并记录阶段1失败的文件；然后清掉这一阶段的 .rej
