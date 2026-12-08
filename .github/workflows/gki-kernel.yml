@@ -473,6 +473,27 @@ jobs:
        
           fi
       
+      - name: 设置 KSU_FOLDER
+        if: ${{ inputs.susfs }}
+        run: |
+          if [ "${{ inputs.kernelsu_variant }}" = "Next" ] || [ "${{ inputs.kernelsu_variant }}" = "MKSU" ]; then
+            echo "KSU_FOLDER=$GITHUB_WORKSPACE/$CONFIG/KernelSU-Next" >> "$GITHUB_ENV"
+          else
+            echo "KSU_FOLDER=$GITHUB_WORKSPACE/$CONFIG/KernelSU" >> "$GITHUB_ENV"
+          fi
+          echo "KSU_FOLDER=$KSU_FOLDER"
+
+      - name: 应用 NoMount _hook（SUSFS 之前）
+        if: ${{ inputs.Specified && inputs.susfs }}
+        env:
+          COMMON_KERNEL_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/common
+          BOUTEILLE_KERNEL_PATCHES_FOLDER: ${{ github.workspace }}/kernel_patches
+          KSU_FOLDER: ${{ env.KSU_FOLDER }}
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+          SUSFS_ON: "true"
+        run: |
+          bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" hook
+
       - name: 为 KernelSU 变体安装 SUSFS 补丁
         if: ${{ inputs.susfs }}
         run: |
@@ -584,6 +605,18 @@ jobs:
            patch -p1 < fdinfo.c.patch
          fi
       
+      - name: NoMount _hook 收尾（SUSFS 之后）
+        if: ${{ inputs.Specified && inputs.susfs }}
+        env:
+          COMMON_KERNEL_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/common
+          BOUTEILLE_KERNEL_PATCHES_FOLDER: ${{ github.workspace }}/kernel_patches
+          KSU_FOLDER: ${{ env.KSU_FOLDER }}
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+        run: |
+          bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" postsusfs
+          bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" seqno
+          bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" verify hook
+
       - name: unicode
         #if: ${{ inputs.Specified }}
         run: |
@@ -607,19 +640,7 @@ jobs:
          cd "$CONFIG/common"  # 进入 android12/common（内核根目录）
          curl https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/master/kernel/setup.sh | bash -s dev
       
-      - name: 应用 NoMount 补丁 (all)
-        if: ${{ inputs.Specified }}
-        env:
-         COMMON_KERNEL_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/common
-         BOUTEILLE_KERNEL_PATCHES_FOLDER: ${{ github.workspace }}/kernel_patches
-         KSU_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/KernelSU
-         GITHUB_WORKSPACE: ${{ github.workspace }}
-        run: |
-        
-           # bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" all
-           # bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" hook
-           # bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" pathhide
-            bash "$GITHUB_WORKSPACE/kernel_patches/scripts/apply_nomount_stack.sh" ghost
+      # NoMount _ghost 已移除：官方 maxsteeel 引擎没有 ghost_ctl/nm_uid_blocked，ghost 不会生效。
 
       - name: boot
         # if: ${{ inputs.Specified }}
