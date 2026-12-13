@@ -483,7 +483,8 @@ jobs:
           echo "KSU_FOLDER=$KSU_FOLDER"
 
       - name: 应用 NoMount _hook（SUSFS 之前）
-        if: ${{ inputs.susfs }}
+        if: ${{ inputs.Specified }}
+       # if: ${{ inputs.susfs }}
         env:
           COMMON_KERNEL_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/common
           BOUTEILLE_KERNEL_PATCHES_FOLDER: ${{ github.workspace }}/kernel_patches
@@ -608,7 +609,8 @@ jobs:
          fi
       
       - name: NoMount _hook 收尾（SUSFS 之后）
-        if: ${{ inputs.susfs }}
+       #  if: ${{ inputs.susfs }}
+        if: ${{ inputs.Specified }}
         env:
           COMMON_KERNEL_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/common
           BOUTEILLE_KERNEL_PATCHES_FOLDER: ${{ github.workspace }}/kernel_patches
