@@ -226,8 +226,9 @@ jobs:
           # git checkout "$SUSFS_COMMIT"
           # cd ..
           # git clone https://github.com/WildKernels/kernel_patches.git
-          git clone https://github.com/luigimak/kernel_patches.git
-          # git clone https://github.com/Bouteillepleine/kernel_patches.git
+          # git clone https://github.com/Ante0/kernel_patches.git
+          # git clone https://github.com/FRTI64/kernel_patches.git
+          git clone https://github.com/Bouteillepleine/kernel_patches.git
           git clone https://github.com/tan666000/Super-Builders.git
           # git clone https://github.com/maxsteeel/nomount.git
           
@@ -483,8 +484,7 @@ jobs:
           echo "KSU_FOLDER=$KSU_FOLDER"
 
       - name: 应用 NoMount _hook（SUSFS 之前）
-        if: ${{ inputs.Specified }}
-       # if: ${{ inputs.susfs }}
+        if: ${{ inputs.susfs }}
         env:
           COMMON_KERNEL_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/common
           BOUTEILLE_KERNEL_PATCHES_FOLDER: ${{ github.workspace }}/kernel_patches
@@ -533,23 +533,20 @@ jobs:
                     # 1) 官方 SUSFS 补丁（失败是预期内的，先容忍）
                     cp ../../susfs4ksu/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch ./
                     patch -p1 --forward < 10_enable_susfs_for_ksu.patch || true
-                    
-                    # cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/overwrite_hook_mode.patch ./
-                   # patch -p1 --forward < overwrite_hook_mode.patch || true
-                    # cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/preinit_close_fd.patch ./
-                    # patch -p1 --forward < preinit_close_fd.patch || true
-                    # cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/fastbootd_input_hook.patch ./
-                    # patch -p1 --forward < fastbootd_input_hook.patch || true
-                    # cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/fix_allowlist.c.patch ./
-                    # patch -p1 --forward < fix_allowlist.c.patch || true
-                    cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0/overwrite_hook_mode.patch ./
+                    # cp ../../Super-Builders/10 ./ 
+                    # patch -p1 --forward < 10 || true
+           
+                    cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/overwrite_hook_mode.patch ./
                     patch -p1 --forward < overwrite_hook_mode.patch || true
-                    
+                    cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/preinit_close_fd.patch ./
+                    patch -p1 --forward < preinit_close_fd.patch || true
+                    cp ../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2/fastbootd_input_hook.patch ./
+                    patch -p1 --forward < fastbootd_input_hook.patch || true
 
 
                     # 2) 拷 fix 补丁，并记录阶段1失败的文件；然后清掉这一阶段的 .rej
                     #    （patch 成功时不会删旧 .rej，留着会干扰后面判断，所以先删）
-                    fix_dir="../../kernel_patches/next/susfs_fix_patches/v2.4.0"
+                    fix_dir="../../kernel_patches/next/susfs_fix_patches/v2.4.0-20e26d2"
                     cp "$fix_dir"/*.patch ./
                     find . -name '*.rej' | sed 's/\.rej$//' | sort -u > /tmp/stage1_rej.txt
                     find . -name '*.rej' -delete
@@ -609,8 +606,7 @@ jobs:
          fi
       
       - name: NoMount _hook 收尾（SUSFS 之后）
-       #  if: ${{ inputs.susfs }}
-        if: ${{ inputs.Specified }}
+        if: ${{ inputs.susfs }}
         env:
           COMMON_KERNEL_FOLDER: ${{ github.workspace }}/${{ env.CONFIG }}/common
           BOUTEILLE_KERNEL_PATCHES_FOLDER: ${{ github.workspace }}/kernel_patches
